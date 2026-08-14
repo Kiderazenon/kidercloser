@@ -1,0 +1,3 @@
+## 2026-08-14 - Replacing Layout-Thrashing Scroll Event Listeners with IntersectionObserver
+**Learning:** Found an expensive, main-thread-blocking `scroll` event listener that queries the DOM and calculates `getBoundingClientRect()` on every scroll event for elements with the `.reveal` class. This causes severe layout thrashing.
+**Action:** Replaced the `scroll` event listener with `IntersectionObserver` using `rootMargin: "0px 0px -100px 0px"` to translate the original "100px from the bottom" offset. Added a fallback for browsers that do not support `IntersectionObserver`. Added `{ passive: true }` to remaining scroll event listeners that do not prevent default behavior.
