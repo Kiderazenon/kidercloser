@@ -770,54 +770,51 @@
             openModal(emailInput.value);
         }
 
-        // Formspree AJAX Submission
-        const form = document.getElementById('mainLeadForm');
-        form.onsubmit = async (e) => {
+        async function handleFormSubmit(e, formElement, options) {
             e.preventDefault();
-            const btn = form.querySelector('button');
-            const success = document.getElementById('successMsg');
+            const btn = formElement.querySelector(options.btnSelector || 'button');
+            const success = document.getElementById(options.successId);
 
             btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i> Transmission sécurisée...';
+            btn.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i> ' + options.loadingText;
 
-            const formData = new FormData(form);
-            const response = await fetch(form.action, {
+            const formData = new FormData(formElement);
+            const response = await fetch(formElement.action, {
                 method: 'POST',
                 body: formData,
                 headers: { 'Accept': 'application/json' }
             });
 
             if (response.ok) {
-                form.classList.add('hidden');
+                formElement.classList.add('hidden');
                 success.classList.remove('hidden');
-                window.scrollTo({ top: document.getElementById('form').offsetTop + 200, behavior: 'smooth' });
+                if (options.onSuccess) options.onSuccess(btn, success);
             } else {
                 btn.disabled = false;
-                btn.innerHTML = 'Erreur technique. Réessayez.';
+                btn.innerHTML = options.errorText;
             }
-        };
+        }
+
+        // Formspree AJAX Submission
+        const form = document.getElementById('mainLeadForm');
+        form.onsubmit = (e) => handleFormSubmit(e, form, {
+            successId: 'successMsg',
+            loadingText: 'Transmission sécurisée...',
+            errorText: 'Erreur technique. Réessayez.',
+            onSuccess: () => {
+                window.scrollTo({ top: document.getElementById('form').offsetTop + 200, behavior: 'smooth' });
+            }
+        });
 
         // Formspree AJAX Submission - Modal Form
         const modalForm = document.getElementById('modalLeadForm');
         if (modalForm) {
-            modalForm.onsubmit = async (e) => {
-                e.preventDefault();
-                const btn = modalForm.querySelector('button[type="submit"]');
-                const success = document.getElementById('modalSuccessMsg');
-
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner animate-spin mr-2"></i> Validation...';
-
-                const formData = new FormData(modalForm);
-                const response = await fetch(modalForm.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: { 'Accept': 'application/json' }
-                });
-
-                if (response.ok) {
-                    modalForm.classList.add('hidden');
-                    success.classList.remove('hidden');
+            modalForm.onsubmit = (e) => handleFormSubmit(e, modalForm, {
+                btnSelector: 'button[type="submit"]',
+                successId: 'modalSuccessMsg',
+                loadingText: 'Validation...',
+                errorText: 'Erreur. Réessayez.',
+                onSuccess: (btn, success) => {
                     setTimeout(() => {
                         closeModal();
                         setTimeout(() => {
@@ -828,11 +825,8 @@
                             btn.innerHTML = 'Valider ma demande <i class="fas fa-arrow-right"></i>';
                         }, 300);
                     }, 3000);
-                } else {
-                    btn.disabled = false;
-                    btn.innerHTML = 'Erreur. Réessayez.';
                 }
-            };
+            });
         }
 
         // FAQ Accordion Logic
