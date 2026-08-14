@@ -718,16 +718,31 @@
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
         // Reveal Logic
+        var reveals = document.querySelectorAll(".reveal");
+        var windowHeight = window.innerHeight;
+        var isRevealing = false;
+
+        window.addEventListener("resize", function() {
+            windowHeight = window.innerHeight;
+        }, { passive: true });
+
         function reveal() {
-            var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
+            if (isRevealing) return;
+            isRevealing = true;
+            requestAnimationFrame(function() {
+                for (var i = 0; i < reveals.length; i++) {
+                    var elementTop = reveals[i].getBoundingClientRect().top;
+                    if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
+                }
+                isRevealing = false;
+            });
         }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+
+        window.addEventListener("scroll", reveal, { passive: true });
+        window.onload = function() {
+            reveals = document.querySelectorAll(".reveal");
+            reveal();
+        };
 
         // Modal Logic
         function openModal(email = '') {
