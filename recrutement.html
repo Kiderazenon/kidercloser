@@ -302,17 +302,35 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
-        function reveal() {
-            var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
+        // Reveal Logic using IntersectionObserver for better performance
+        document.addEventListener("DOMContentLoaded", function() {
+            const reveals = document.querySelectorAll(".reveal");
+
+            // Fallback for browsers that don't support IntersectionObserver
+            if (!('IntersectionObserver' in window)) {
+                reveals.forEach(function(reveal) {
+                    reveal.classList.add("active");
+                });
+                return;
             }
-        }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                    } else {
+                        // Optional: remove class if we want it to animate every time
+                        // entry.target.classList.remove("active");
+                    }
+                });
+            }, {
+                rootMargin: "0px 0px -100px 0px"
+            });
+
+            reveals.forEach(function(reveal) {
+                observer.observe(reveal);
+            });
+        });
 
         // Formspree AJAX Submission
         const form = document.getElementById('recrutementForm');
