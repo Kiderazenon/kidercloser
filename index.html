@@ -718,15 +718,24 @@
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
         // Reveal Logic
+        var reveals = document.querySelectorAll(".reveal");
+        var isTicking = false;
         function reveal() {
-            var reveals = document.querySelectorAll(".reveal");
+            var windowHeight = window.innerHeight;
             for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
                 var elementTop = reveals[i].getBoundingClientRect().top;
                 if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
             }
         }
-        window.addEventListener("scroll", reveal);
+        window.addEventListener("scroll", function() {
+            if (!isTicking) {
+                window.requestAnimationFrame(function() {
+                    reveal();
+                    isTicking = false;
+                });
+                isTicking = true;
+            }
+        }, { passive: true });
         window.onload = reveal;
 
         // Modal Logic
