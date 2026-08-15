@@ -1,0 +1,4 @@
+## 2026-08-15 - Prevent Supply Chain Attacks via Unverified CDN Resources
+**Vulnerability:** External CDN scripts and stylesheets (Tailwind CSS, FontAwesome) were included without version pinning, Subresource Integrity (SRI) hashes, or security attributes (`crossorigin="anonymous"`, `referrerpolicy="no-referrer"`).
+**Learning:** This is a static site using vanilla JS that relies heavily on external CDNs for styling and icons. Without SRI hashes and version pinning, the site is vulnerable to supply chain attacks if the CDN is compromised or if an unpinned dependency introduces breaking/malicious changes.
+**Prevention:** Always pin versions for external CDN resources. Use SRI hashes (`integrity="<hash>"`) to ensure the downloaded file matches the expected content. Add `crossorigin="anonymous"` and `referrerpolicy="no-referrer"` to prevent credentials and referrer information from being sent to the third-party CDN.
