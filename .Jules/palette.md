@@ -1,0 +1,3 @@
+## 2026-08-15 - Missing ARIA Labels on Icon-only Elements
+**Learning:** Responsive elements that act as icon-only buttons on certain viewports (like a floating CTA on mobile) or dedicated icon-only buttons (like a modal close button) need explicitly defined `aria-label` attributes and should have their decorative icons hidden from screen readers using `aria-hidden="true"`. Focus indicators are also necessary for accessibility for keyboard navigation.
+**Action:** When creating responsive buttons or icon-only buttons, always ensure proper ARIA attributes (`aria-label`, `title`, `aria-hidden` on decorative icons) are in place, alongside explicit keyboard focus styling (`focus-visible:` classes in Tailwind).
