@@ -717,17 +717,25 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
-        function reveal() {
-            var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
-        }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+        // Reveal Logic - Optimized with IntersectionObserver
+        // Replaces synchronous window scroll listener and layout thrashing (getBoundingClientRect)
+        // with asynchronous observation to improve scroll performance.
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target); // Optional: Stop observing once revealed
+                }
+            });
+        }, {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.15 // Trigger when 15% of the element is visible
+        });
+
+        document.querySelectorAll(".reveal").forEach((el) => {
+            observer.observe(el);
+        });
 
         // Modal Logic
         function openModal(email = '') {
@@ -857,15 +865,24 @@
             });
         });
 
-        // Floating CTA Logic
+        // Floating CTA Logic - Optimized with throttle/requestAnimationFrame
+        // Prevents excessive DOM modifications on scroll
         const floatingCta = document.getElementById('floating-cta');
+        let isScrolling = false;
+
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 600) {
-                floatingCta.classList.add('translate-y-0', 'opacity-100');
-                floatingCta.classList.remove('translate-y-20', 'opacity-0');
-            } else {
-                floatingCta.classList.remove('translate-y-0', 'opacity-100');
-                floatingCta.classList.add('translate-y-20', 'opacity-0');
+            if (!isScrolling) {
+                window.requestAnimationFrame(() => {
+                    if (window.scrollY > 600) {
+                        floatingCta.classList.add('translate-y-0', 'opacity-100');
+                        floatingCta.classList.remove('translate-y-20', 'opacity-0');
+                    } else {
+                        floatingCta.classList.remove('translate-y-0', 'opacity-100');
+                        floatingCta.classList.add('translate-y-20', 'opacity-0');
+                    }
+                    isScrolling = false;
+                });
+                isScrolling = true;
             }
         });
     </script>
