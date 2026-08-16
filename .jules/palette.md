@@ -1,0 +1,3 @@
+## 2024-11-20 - Custom Vanilla JS Modals & Icon-only Buttons Accessibility
+**Learning:** Custom modals implemented without native `<dialog>` elements often lack native keyboard bindings (like Escape to close). Additionally, icon-only interactive elements (like close buttons or mobile CTAs) and quick-capture inputs without labels frequently lack context for screen readers.
+**Action:** Always implement global `Escape` key listeners for custom modals to ensure they can be closed without a mouse. Add `aria-label` attributes to icon-only buttons and inputs lacking explicit `<label>` tags to provide necessary screen reader context.
