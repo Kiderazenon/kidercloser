@@ -1,0 +1,3 @@
+## 2023-10-27 - Eliminating layout thrashing on scroll
+**Learning:** Found a severe performance bottleneck where `querySelectorAll` and `getBoundingClientRect` are called inside a `scroll` event listener. This triggers synchronous layout calculation (layout thrashing) on every scroll tick, dropping frames and causing jank, especially on mobile devices.
+**Action:** Replace `scroll` event listeners for visibility checks with `IntersectionObserver`. It delegates visibility calculations to the browser natively, running asynchronously off the main thread, leading to a much smoother scrolling experience.

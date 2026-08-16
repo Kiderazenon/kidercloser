@@ -302,17 +302,31 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
+        // Reveal Logic - Optimized with IntersectionObserver
         function reveal() {
             var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
+
+            // Expected Impact: Eliminates synchronous layout thrashing on scroll.
+            // By replacing getBoundingClientRect() inside a scroll listener with IntersectionObserver,
+            // we remove main-thread blocking operations, significantly improving scroll FPS.
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observer.unobserve(entry.target); // Stop observing once revealed
+                    }
+                });
+            }, {
+                root: null,
+                rootMargin: '0px 0px -100px 0px',
+                threshold: 0
+            });
+
+            reveals.forEach(reveal => {
+                observer.observe(reveal);
+            });
         }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+        window.addEventListener("DOMContentLoaded", reveal);
 
         // Formspree AJAX Submission
         const form = document.getElementById('recrutementForm');
