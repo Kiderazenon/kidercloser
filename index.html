@@ -717,17 +717,22 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
-        function reveal() {
+        // Reveal Logic (Optimized with IntersectionObserver)
+        document.addEventListener("DOMContentLoaded", function() {
             var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
-        }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+            var observer = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: "0px 0px -100px 0px" });
+
+            reveals.forEach(function(reveal) {
+                observer.observe(reveal);
+            });
+        });
 
         // Modal Logic
         function openModal(email = '') {
@@ -857,17 +862,25 @@
             });
         });
 
-        // Floating CTA Logic
+        // Floating CTA Logic (Optimized with requestAnimationFrame)
         const floatingCta = document.getElementById('floating-cta');
+        let isScrolling = false;
+
         window.addEventListener('scroll', () => {
-            if (window.scrollY > 600) {
-                floatingCta.classList.add('translate-y-0', 'opacity-100');
-                floatingCta.classList.remove('translate-y-20', 'opacity-0');
-            } else {
-                floatingCta.classList.remove('translate-y-0', 'opacity-100');
-                floatingCta.classList.add('translate-y-20', 'opacity-0');
+            if (!isScrolling) {
+                window.requestAnimationFrame(() => {
+                    if (window.scrollY > 600) {
+                        floatingCta.classList.add('translate-y-0', 'opacity-100');
+                        floatingCta.classList.remove('translate-y-20', 'opacity-0');
+                    } else {
+                        floatingCta.classList.remove('translate-y-0', 'opacity-100');
+                        floatingCta.classList.add('translate-y-20', 'opacity-0');
+                    }
+                    isScrolling = false;
+                });
+                isScrolling = true;
             }
-        });
+        }, { passive: true });
     </script>
 
     <!-- Floating CTA -->
