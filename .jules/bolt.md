@@ -1,0 +1,3 @@
+## 2024-08-17 - Optimize scroll performance by removing layout thrashing
+**Learning:** Found an instance of layout thrashing caused by calling `getBoundingClientRect()` inside a raw scroll event listener (`window.addEventListener('scroll')`) across the codebase. This forces synchronous layout recalculations, heavily impacting frontend performance.
+**Action:** Use `IntersectionObserver` instead for checking elements' visibility. When scroll listeners are necessary, decouple DOM reads/writes using `requestAnimationFrame` and add `{ passive: true }` to improve scroll performance.
