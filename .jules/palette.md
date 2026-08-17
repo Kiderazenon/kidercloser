@@ -1,0 +1,3 @@
+## 2026-08-17 - Hidden Text Icon Buttons
+**Learning:** Buttons that use responsive utility classes to hide their text on smaller screens (e.g., `hidden md:inline`) effectively become icon-only buttons on mobile devices, leading to missing accessible names for screen readers on those viewports.
+**Action:** When an element's text might be hidden via CSS depending on viewport size or state, always provide a fallback `aria-label` directly on the container (and `aria-hidden="true"` on the icon) so it remains accessible under all visual conditions.
