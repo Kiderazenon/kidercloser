@@ -302,17 +302,24 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
-        function reveal() {
-            var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
-        }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+        // Reveal Logic (Optimized with IntersectionObserver)
+        document.addEventListener("DOMContentLoaded", function() {
+            const reveals = document.querySelectorAll(".reveal");
+            const observer = new IntersectionObserver((entries, observerInstance) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observerInstance.unobserve(entry.target);
+                    }
+                });
+            }, {
+                rootMargin: "0px 0px -100px 0px"
+            });
+
+            reveals.forEach(reveal => {
+                observer.observe(reveal);
+            });
+        });
 
         // Formspree AJAX Submission
         const form = document.getElementById('recrutementForm');
