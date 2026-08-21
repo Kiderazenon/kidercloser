@@ -1,0 +1,3 @@
+## 2024-11-20 - Scroll Event Performance Sinkhole
+**Learning:** Using `window.addEventListener('scroll')` alongside synchronous layout measurements like `getBoundingClientRect()` causes severe layout thrashing and blocks the main thread, resulting in janky animations on scroll.
+**Action:** Always replace scroll-based visibility checks with `IntersectionObserver`, and ensure to call `unobserve()` when elements only need to be revealed once.
