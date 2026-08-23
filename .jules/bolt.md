@@ -1,0 +1,3 @@
+## 2024-05-24 - Layout Thrashing with Scroll Events
+**Learning:** Using `window.addEventListener('scroll')` combined with synchronous layout-triggering methods like `getBoundingClientRect()` for visibility checks causes severe layout thrashing, which is a critical performance bottleneck in this static HTML project.
+**Action:** Replace legacy scroll event listeners and `getBoundingClientRect()` checks with the `IntersectionObserver` API. Always ensure that `unobserve()` is called on the target element immediately once its reveal condition is met (e.g., after adding an 'active' class) to prevent unnecessary subsequent evaluations.
