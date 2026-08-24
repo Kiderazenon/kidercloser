@@ -1,0 +1,3 @@
+## 2024-03-24 - Accessibility standards for icon-only buttons in modals
+**Learning:** Icon-only buttons (like a modal close X) lack screen reader context, and custom interactive floating CTAs can be completely hidden from keyboard navigation if `focus-visible` outlines are missing. Furthermore, font-awesome icons must have `aria-hidden="true"` to prevent redundant screen reader announcements.
+**Action:** Always add descriptive `aria-label`s to icon buttons, set `aria-hidden="true"` on their child icons, and use Tailwind's `focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2` to provide clear keyboard focus indicators.
