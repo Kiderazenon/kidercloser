@@ -1,0 +1,3 @@
+## 2024-08-25 - Avoid scroll listener layout thrashing
+**Learning:** Using `window.addEventListener('scroll')` in combination with synchronous layout-triggering methods like `getBoundingClientRect()` to trigger visibility changes (e.g., reveal animations) causes severe layout thrashing. This forces the browser to repeatedly recalculate layouts on every scroll tick, blocking the main thread and resulting in poor scroll performance.
+**Action:** Always replace scroll-based visibility checks relying on `getBoundingClientRect()` with an `IntersectionObserver`. For one-time visual reveals, immediately call `unobserve()` on the target element once its reveal condition is met (e.g., after adding an 'active' class) to further optimize performance.
