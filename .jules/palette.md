@@ -1,0 +1,3 @@
+## 2024-08-25 - Responsive Icon-Only Button Fallbacks
+**Learning:** When using responsive utility classes (like `hidden md:inline`) to hide text on mobile, the button technically becomes an "icon-only" button on small viewports. Screen readers rely entirely on the visible text to infer meaning if `aria-label` is not provided. Without it, mobile screen reader users hear meaningless icon labels or silence.
+**Action:** Always provide an explicit `aria-label` on buttons that have responsive text visibility, and hide the accompanying icon using `aria-hidden="true"`. This guarantees identical and accessible context across all viewport widths.
