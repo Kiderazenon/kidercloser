@@ -1,0 +1,3 @@
+## 2024-08-26 - Prevent Layout Thrashing on Scroll
+**Learning:** Using `window.addEventListener('scroll')` to check element visibility via `getBoundingClientRect()` triggers forced synchronous layouts (layout thrashing) on every scroll frame, drastically harming performance on static landing pages.
+**Action:** Always replace scroll-based visibility checks with `IntersectionObserver`. When the reveal is a one-time event, immediately call `observer.unobserve(target)` to completely stop observation and optimize performance further.

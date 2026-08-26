@@ -717,17 +717,22 @@
         // Set dynamic copyright year
         document.getElementById('currentYear').textContent = new Date().getFullYear();
 
-        // Reveal Logic
-        function reveal() {
+        // Reveal Logic - Optimized with IntersectionObserver to avoid layout thrashing
+        document.addEventListener("DOMContentLoaded", function() {
             var reveals = document.querySelectorAll(".reveal");
-            for (var i = 0; i < reveals.length; i++) {
-                var windowHeight = window.innerHeight;
-                var elementTop = reveals[i].getBoundingClientRect().top;
-                if (elementTop < windowHeight - 100) { reveals[i].classList.add("active"); }
-            }
-        }
-        window.addEventListener("scroll", reveal);
-        window.onload = reveal;
+            var observer = new IntersectionObserver(function(entries, observer) {
+                entries.forEach(function(entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: "0px 0px -100px 0px" });
+
+            reveals.forEach(function(reveal) {
+                observer.observe(reveal);
+            });
+        });
 
         // Modal Logic
         function openModal(email = '') {
