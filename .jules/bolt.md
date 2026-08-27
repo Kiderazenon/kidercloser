@@ -1,0 +1,3 @@
+## 2024-10-27 - Optimizing Scroll Animations with IntersectionObserver
+**Learning:** Using `window.addEventListener('scroll')` combined with `getBoundingClientRect()` triggers synchronous layout calculations, leading to severe layout thrashing and jank during scroll events. In static landing pages heavily reliant on scroll reveals, this causes noticeable frame drops.
+**Action:** Always prefer `IntersectionObserver` for visibility checks and scroll-based animations. For one-time visual reveals (e.g., adding an "active" class), optimize performance further by immediately calling `unobserve()` on the target element once its condition is met, preventing the observer from firing unnecessarily as the user scrolls past.
